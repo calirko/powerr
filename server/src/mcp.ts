@@ -102,6 +102,7 @@ function createMcpServer(): McpServer {
       const lines = items.map((e) => {
         const extra = [
           e.source === "remote" && e.holdMs !== null ? `${Math.round(e.holdMs)} ms hold` : null,
+          e.via ? `via ${e.via === "mcp" ? "Claude (MCP)" : e.via}` : null,
           e.ok ? null : `FAILED${e.error ? `: ${e.error}` : ""}`,
         ].filter(Boolean);
         return `${localTime(e.createdAt)}  ${e.source}/${e.kind}${extra.length ? `  (${extra.join(", ")})` : ""}`;
@@ -124,7 +125,7 @@ function createMcpServer(): McpServer {
       annotations: { destructiveHint: true, idempotentHint: false, openWorldHint: true },
     },
     async ({ mode }) => {
-      const result = await triggerPower(mode);
+      const result = await triggerPower(mode, "mcp");
       if (!result.ok) return fail(result.error);
       return ok(`Done: ${result.mode} press (${result.holdMs} ms hold) confirmed by the board. Check get_status in a few seconds to see the effect.`);
     }

@@ -83,7 +83,10 @@ app.post("/power", async (c) => {
   }
 
   const fields = body as Record<string, unknown> | null;
-  const result = await triggerPower(fields?.mode === "force" ? "force" : "standard", fields?.holdMs);
+  // requireAuth already let the request in; a valid bearer token means an API client, otherwise it's the UI's cookie.
+  const header = c.req.header("Authorization");
+  const via = isAuthorized(header?.startsWith("Bearer ") ? header.slice("Bearer ".length) : undefined) ? "api" : "web";
+  const result = await triggerPower(fields?.mode === "force" ? "force" : "standard", via, fields?.holdMs);
   if (!result.ok) {
     if (result.retryAfterMs !== undefined) {
       c.header("Retry-After", String(Math.ceil(result.retryAfterMs / 1000)));

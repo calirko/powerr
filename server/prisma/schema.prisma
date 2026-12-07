@@ -26,6 +26,10 @@ model PowerEvent {
   holdMs    Int?
   // For button events: true = press, false = release. Null for remote events.
   pressed   Boolean?
+  // For remote events: what sent the command. "web" = the UI (session cookie),
+  // "api" = a bearer-token client, "mcp" = Claude through the MCP endpoint.
+  // Null for other sources and for remote rows logged before this existed.
+  via       String?
   ok        Boolean  @default(true)
   error     String?
   createdAt DateTime @default(now())

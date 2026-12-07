@@ -7,6 +7,7 @@ import {
   PlugsConnectedIcon,
   PlugsIcon,
   QuestionIcon,
+  RobotIcon,
 } from "@phosphor-icons/react";
 import { useMemo } from "react";
 import Dialog from "./Dialog";
@@ -44,10 +45,12 @@ type LogDisplay = { icon: Icon; iconClass: string; text: string; tone: Tone };
 // `pressed` and anything unrecognised is still rendered rather than dropped.
 function describeLog(log: PowerEventLog): LogDisplay {
   if (log.source === "remote") {
+    const fromClaude = log.via === "mcp";
+    const origin = fromClaude ? " from Claude" : log.via === "api" ? " from the API" : log.via === "web" ? " from the web UI" : "";
     return {
-      icon: BroadcastIcon,
+      icon: fromClaude ? RobotIcon : BroadcastIcon,
       iconClass: "text-indigo-200",
-      text: `${Math.round(log.holdMs ?? 0)} ms power signal`,
+      text: `${Math.round(log.holdMs ?? 0)} ms power signal${origin}`,
       tone: "indigo",
     };
   }
@@ -159,6 +162,7 @@ export default function LogsDialog({
                       <div className="flex flex-wrap items-center gap-2">
                         <LogBadge tone={display.tone}>{log.source}</LogBadge>
                         <LogBadge tone={display.tone}>{log.kind}</LogBadge>
+                        {log.via && <LogBadge tone={display.tone}>{log.via === "mcp" ? "claude" : log.via}</LogBadge>}
                         {!log.ok && <LogBadge tone="red">error</LogBadge>}
                       </div>
                       <p className="text-sm text-neutral-100">{display.text}</p>

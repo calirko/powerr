@@ -1,5 +1,5 @@
 import type { ServerWebSocket } from "bun";
-import type { DeviceInfo, DeviceStatus, DeviceToServerMessage, PingSummary, ServerToDeviceMessage } from "./types";
+import type { CommandOrigin, DeviceInfo, DeviceStatus, DeviceToServerMessage, PingSummary, ServerToDeviceMessage } from "./types";
 import { prisma } from "./db";
 import {
   deviceConfigMessage,
@@ -60,6 +60,7 @@ class DeviceState {
     kind: string;
     holdMs?: number;
     pressed?: boolean;
+    via?: CommandOrigin;
     ok?: boolean;
     error?: string;
   }) {
@@ -181,7 +182,7 @@ class DeviceState {
 
   /** Sends a power command to the device and waits for an ack (or times out). */
   // The firmware acks only after releasing the relay, so the timeout has to cover the hold itself.
-  async sendPowerCommand(holdMs: number, ackGraceMs = 5000): Promise<{ ok: boolean; error?: string }> {
+  async sendPowerCommand(holdMs: number, via: CommandOrigin, ackGraceMs = 5000): Promise<{ ok: boolean; error?: string }> {
     const timeoutMs = holdMs + ackGraceMs;
     if (!this.socket) {
       return { ok: false, error: "device not connected" };
@@ -204,7 +205,7 @@ class DeviceState {
       this.socket!.send(JSON.stringify(message));
     });
 
-    this.logEvent({ source: "remote", kind: "pulse", holdMs, ok: result.ok, error: result.error });
+    this.logEvent({ source: "remote", kind: "pulse", holdMs, via, ok: result.ok, error: result.error });
 
     return result;
   }

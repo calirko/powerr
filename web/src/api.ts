@@ -44,6 +44,8 @@ export type PowerEventLog = {
   id: number;
   source: string;
   kind: string;
+  /** Remote rows only: "web" (this UI), "api" (bearer token) or "mcp" (Claude). */
+  via: string | null;
   holdMs: number | null;
   pressed: boolean | null;
   ok: boolean;

@@ -1,5 +1,6 @@
 import { deviceState } from "./device-state";
 import { prisma } from "./db";
+import type { CommandOrigin } from "./types";
 
 // Shared by the HTTP API (`POST /power`, `GET /logs`) and the MCP tools, so both go through
 // the same hold limits and the same cooldown.
@@ -22,7 +23,7 @@ export type PowerResult =
  * that passes validation, whether or not the device then acks: it exists to stop rapid-fire
  * triggering, not to rate-limit legitimate use.
  */
-export async function triggerPower(mode: PowerMode, rawHoldMs?: unknown): Promise<PowerResult> {
+export async function triggerPower(mode: PowerMode, via: CommandOrigin, rawHoldMs?: unknown): Promise<PowerResult> {
   let holdMs = mode === "force" ? FORCE_HOLD_MS : DEFAULT_HOLD_MS;
   if (rawHoldMs !== undefined) {
     const parsed = Number(rawHoldMs);
@@ -51,7 +52,7 @@ export async function triggerPower(mode: PowerMode, rawHoldMs?: unknown): Promis
     return { ok: false, status: 503, error: "device not connected" };
   }
 
-  const result = await deviceState.sendPowerCommand(holdMs);
+  const result = await deviceState.sendPowerCommand(holdMs, via);
   if (!result.ok) {
     return { ok: false, status: 502, error: result.error ?? "unknown error" };
   }
@@ -74,6 +75,7 @@ export async function fetchLogs({ days = 7, limit = 250, source }: LogQuery = {}
       id: row.id,
       source: row.source,
       kind: row.kind,
+      via: row.via,
       holdMs: row.holdMs,
       pressed: row.pressed,
       ok: row.ok,

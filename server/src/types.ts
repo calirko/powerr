@@ -77,10 +77,14 @@ export type DeviceStatus = {
   ping: PingSummary | null;
 };
 
+// Who sent a remote power command; stored on its PowerEvent row.
+export type CommandOrigin = "web" | "api" | "mcp";
+
 export type PowerEventLog = {
   id: number;
   source: string;
   kind: string;
+  via: string | null;
   holdMs: number | null;
   pressed: boolean | null;
   ok: boolean;

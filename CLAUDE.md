@@ -75,7 +75,8 @@ Copy `include/secrets.h.example` to `include/secrets.h` (gitignored) and fill in
   to stop rapid-fire clicking, not to rate-limit legitimate use.
 - `db.ts` / Prisma: every logged event is a `PowerEvent` row identified by `source` + `kind`: `button`/`press`,
   `button`/`release`, `remote`/`pulse`, `device`/`connected`, `device`/`disconnected`, `pc`/`on`, `pc`/`off`.
-  `DeviceState.logEvent` writes them all, fire-and-forget. A `pc` row is only written for a change from a *known*
+  `DeviceState.logEvent` writes them all, fire-and-forget. `remote` rows also carry `via` (`web` = session cookie,
+  `api` = bearer token, `mcp` = Claude), passed down from `triggerPower`; it's null on older rows. A `pc` row is only written for a change from a *known*
   previous state, so the first reading after a device reconnect is not mistaken for a transition, and a
   `device`/`disconnected` row is only written for the socket that is still the live one (a replaced socket's close
   is not a disconnect). **Important Bun-specific gotcha**: use `@prisma/adapter-libsql`, not `@prisma/adapter-better-sqlite3`;
