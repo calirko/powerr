@@ -22,7 +22,7 @@ export type DeviceToServerMessage =
       received?: number;
       replyMs?: number;
     }
-  | { type: "gpio_status"; ledOn: boolean; hddLedOn: boolean }
+  | { type: "power_status"; powerOn: boolean }
   | ({ type: "device_info" } & DeviceInfoReport);
 
 // The board's own snapshot, resent on a slow timer while connected. Nothing here
@@ -69,10 +69,8 @@ export type DeviceStatus = {
   // Whether the PC itself (probed by the ESP32 over the LAN) is powered on.
   // null until the firmware reports its first reading.
   pcPoweredOn: boolean | null;
-  // Current chassis LED state as sampled by the firmware.
-  ledOn: boolean | null;
-  // Current HDD activity LED state as sampled by the firmware.
-  hddLedOn: boolean | null;
+  // PSU 5V rail (Molex) as sampled by the firmware: the PC's power state.
+  powerOn: boolean | null;
   // Board stats and last ping result, both null until the device reports them
   // and cleared whenever it drops (same reasoning as pcPoweredOn).
   device: DeviceInfo | null;

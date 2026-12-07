@@ -1,6 +1,6 @@
 import { XIcon, type Icon } from "@phosphor-icons/react";
 import { useEffect, type ReactNode } from "react";
-import { dialogBackdropClass, dialogShellClass, secondaryButtonClass } from "./ui";
+import { dialogBackdropClass, dialogShellClass, iconTileClass, secondaryButtonClass } from "./ui";
 
 /**
  * Shared shell for every dialog on the power screen: backdrop click, Escape,
@@ -49,9 +49,9 @@ export default function Dialog({
         aria-label={label ?? title}
         onClick={(event) => event.stopPropagation()}
       >
-        <div className="flex items-start justify-between gap-3 border-b border-white/8 px-4 py-4 sm:px-6">
+        <div className="flex items-start justify-between gap-3 px-4 py-4 sm:px-6">
           <div className="flex items-center gap-3">
-            <span className="flex size-9 shrink-0 items-center justify-center rounded-xl border border-white/8 bg-white/5">
+            <span className={iconTileClass}>
               <HeaderIcon className="size-5 text-neutral-300" />
             </span>
             <div>
@@ -67,7 +67,7 @@ export default function Dialog({
 
         {children}
 
-        {footer && <div className="flex flex-col gap-2 border-t border-white/8 px-4 py-4 sm:flex-row sm:justify-end sm:px-6">{footer}</div>}
+        {footer && <div className="flex flex-col gap-2 px-4 py-4 sm:flex-row sm:justify-end sm:px-6">{footer}</div>}
       </section>
     </div>
   );
@@ -76,7 +76,7 @@ export default function Dialog({
 /** One label/value line inside a dialog body. */
 export function DialogField({ label, children, mono }: { label: string; children: ReactNode; mono?: boolean }) {
   return (
-    <div className="flex items-baseline justify-between gap-4 border-b border-white/5 py-2 last:border-b-0">
+    <div className="flex items-baseline justify-between gap-4 py-2">
       <span className="text-xs uppercase tracking-[0.18em] text-neutral-500">{label}</span>
       <span className={`min-w-0 text-right text-sm text-neutral-100 ${mono ? "font-mono text-[13px]" : ""}`}>{children}</span>
     </div>

@@ -27,13 +27,12 @@ reports. Defined in `firmware/include/config.h`.
 | D0 | 1 | — | — | — | Intentionally unused |
 | D1 | 2 | Relay | Output | High | Bridges the motherboard's power-switch header |
 | D2 | 3 | Case power button | `INPUT_PULLUP` | Low | Wired to GND; mirrored raw to the relay, no debounce |
-| D3 | 4 | Chassis power LED | `INPUT_PULLDOWN` | High | Read from the motherboard LED header through an optocoupler |
-| D4 | 5 | HDD activity LED | `INPUT_PULLDOWN` | High | Same optocoupler arrangement as D3 |
+| D3 | 4 | Power state | `INPUT_PULLDOWN` | High | PSU 5V rail from a Molex connector, brought down to 3V3 |
+| D4 | 5 | — | — | — | Unused |
 | — | 21 | On-board user LED | Output | Low | Status indicator (`LED_BUILTIN`), see `firmware/include/status_led.h` |
 
-The relay is energized if *either* the case button is held *or* a remote pulse is active. The LED
-header inputs are read through optocouplers that switch 3V3 onto the GPIO, so they read HIGH while
-the corresponding LED is lit.
+The relay is energized if *either* the case button is held *or* a remote pulse is active. The power
+state input reads HIGH while the PSU's 5V rail is up, i.e. while the PC is powered on.
 
 ## Running
 

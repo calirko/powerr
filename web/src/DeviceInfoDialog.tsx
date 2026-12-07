@@ -2,6 +2,7 @@ import { CpuIcon } from "@phosphor-icons/react";
 import Dialog, { DialogEmpty, DialogField } from "./Dialog";
 import { formatAgo, formatBytes, formatUptime, signalQuality } from "./format";
 import type { DeviceInfo } from "./api";
+import { iconTileClass, panelClass } from "./ui";
 
 // Stands in for a WiFi icon: it says "this row is the radio" and encodes the
 // strength, so the dBm reading next to it isn't drawn twice.
@@ -52,8 +53,8 @@ export default function DeviceInfoDialog({
           </DialogEmpty>
         ) : (
           <>
-            <div className="mb-4 flex items-center gap-3 rounded-2xl border border-white/8 bg-white/5 px-4 py-3">
-              <span className="flex size-9 shrink-0 items-center justify-center rounded-xl border border-white/8 bg-white/5">
+            <div className={`${panelClass} mb-4 flex items-center gap-3`}>
+              <span className={iconTileClass}>
                 <SignalBars bars={signal?.bars ?? 0} className={signal?.className ?? ""} />
               </span>
               <div className="min-w-0 flex-1">

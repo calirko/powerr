@@ -11,7 +11,7 @@ import {
 import { useMemo } from "react";
 import Dialog from "./Dialog";
 import type { PowerEventLog } from "./api";
-import { panelClass, secondaryButtonClass } from "./ui";
+import { iconTileClass, panelClass, secondaryButtonClass } from "./ui";
 
 export type LogFilter = "all" | "remote" | "button" | "device" | "pc";
 
@@ -28,14 +28,14 @@ type Tone = "neutral" | "green" | "red" | "indigo";
 function LogBadge({ children, tone = "neutral" }: { children: string; tone?: Tone }) {
   const toneClass =
     tone === "green"
-      ? "border-emerald-400/20 bg-emerald-400/10 text-emerald-100"
+      ? "bg-emerald-400/10 text-emerald-100"
       : tone === "indigo"
-        ? "border-indigo-400/25 bg-indigo-400/10 text-indigo-100"
+        ? "bg-indigo-400/10 text-indigo-100"
         : tone === "red"
-          ? "border-rose-400/20 bg-rose-400/10 text-rose-100"
-          : "border-white/10 bg-white/5 text-neutral-300";
+          ? "bg-rose-400/10 text-rose-100"
+          : "bg-white/5 text-neutral-300";
 
-  return <span className={`rounded-full border px-2.5 py-1 text-[11px] uppercase tracking-[0.18em] ${toneClass}`}>{children}</span>;
+  return <span className={`rounded-full px-2.5 py-1 text-[11px] uppercase tracking-[0.18em] ${toneClass}`}>{children}</span>;
 }
 
 type LogDisplay = { icon: Icon; iconClass: string; text: string; tone: Tone };
@@ -108,7 +108,7 @@ export default function LogsDialog({
   );
 
   const filterButtonClass = (active: boolean) =>
-    active ? `${secondaryButtonClass} border-white/25 bg-white/12 text-white` : secondaryButtonClass;
+    active ? `${secondaryButtonClass} bg-white/12 text-white` : secondaryButtonClass;
 
   return (
     <Dialog
@@ -120,7 +120,7 @@ export default function LogsDialog({
       label="Power event logs"
       className="max-w-4xl"
     >
-      <div className="flex flex-col gap-3 border-b border-white/8 px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+      <div className="flex flex-col gap-3 px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
         <div className="flex flex-wrap gap-2">
           {FILTERS.map(({ value, label }) => (
             <button
@@ -152,7 +152,7 @@ export default function LogsDialog({
               return (
                 <article key={log.id} className={`${panelClass} flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between`}>
                   <div className="flex gap-3">
-                    <span className="flex size-9 shrink-0 items-center justify-center rounded-xl border border-white/8 bg-white/5">
+                    <span className={iconTileClass}>
                       <EntryIcon className={`size-5 ${log.ok ? display.iconClass : "text-rose-300"}`} />
                     </span>
                     <div className="space-y-2">

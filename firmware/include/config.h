@@ -23,17 +23,13 @@ constexpr bool RELAY_ACTIVE_LOW = false;
 constexpr uint8_t BUTTON_PIN = D2; // GPIO3
 constexpr bool BUTTON_ACTIVE_LOW = true;
 
-// Motherboard LED headers are read through optocouplers whose output side
-// switches 3V3 onto the GPIO, so these inputs use the internal pull-down and
-// read HIGH while the LED is lit (active-high).
+// PC power state, sensed from the PSU's 5V rail on a Molex connector. The
+// rail is brought down to 3V3 before the GPIO, so the input uses the internal
+// pull-down and reads HIGH while the PSU is powering the machine (active-high).
+constexpr uint8_t POWER_SENSE_PIN = D3; // GPIO4
+constexpr bool POWER_SENSE_ACTIVE_LOW = false; // INPUT_PULLDOWN
 
-// Chassis power LED status line from the motherboard header.
-constexpr uint8_t CHASSIS_LED_PIN = D3; // GPIO4
-constexpr bool CHASSIS_LED_ACTIVE_LOW = false; // INPUT_PULLDOWN
-
-// HDD activity LED status line from the motherboard header.
-constexpr uint8_t HDD_LED_PIN = D4; // GPIO5
-constexpr bool HDD_LED_ACTIVE_LOW = false; // INPUT_PULLDOWN
+// D4 (GPIO5) is currently unused.
 
 // On-board orange user LED, used as a status indicator (see status_led.h).
 // It's wired active-low on the XIAO ESP32-S3.

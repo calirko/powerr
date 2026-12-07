@@ -2,6 +2,7 @@ import { PulseIcon } from "@phosphor-icons/react";
 import Dialog, { DialogEmpty, DialogField } from "./Dialog";
 import { formatAgo } from "./format";
 import type { PingSummary } from "./api";
+import { panelClass } from "./ui";
 
 export default function PingInfoDialog({
   open,
@@ -34,7 +35,7 @@ export default function PingInfoDialog({
           </DialogEmpty>
         ) : (
           <>
-            <div className="mb-4 rounded-2xl border border-white/8 bg-white/5 px-4 py-3">
+            <div className={`${panelClass} mb-4`}>
               <p className={`font-display text-sm tracking-wide ${verdictClass}`}>
                 {ping.poweredOn ? "Responding to ICMP" : "No ICMP response"}
               </p>

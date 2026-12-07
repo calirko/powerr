@@ -65,9 +65,8 @@ struct ReportedState {
   bool pcKnown = false;
   bool pcPoweredOn = false;
   uint32_t pcProbeSeq = 0;
-  bool gpioKnown = false;
-  bool chassisLedOn = false;
-  bool hddLedOn = false;
+  bool powerKnown = false;
+  bool powerOn = false;
 } reported;
 
 // Server-issued relay pulse, timed with millis() so it runs alongside the
@@ -163,11 +162,10 @@ void sendDeviceInfo() {
   sendJson(doc);
 }
 
-void sendGpioStatus(bool chassisLedOn, bool hddLedOn) {
+void sendPowerStatus(bool powerOn) {
   JsonDocument doc;
-  doc["type"] = "gpio_status";
-  doc["ledOn"] = chassisLedOn;
-  doc["hddLedOn"] = hddLedOn;
+  doc["type"] = "power_status";
+  doc["powerOn"] = powerOn;
   sendJson(doc);
 }
 
@@ -247,17 +245,15 @@ void syncPcStatus() {
   sendPcStatus(poweredOn, sent, received, replyMs);
 }
 
-void syncGpioStatus() {
-  bool chassisLedOn = readActive(CHASSIS_LED_PIN, CHASSIS_LED_ACTIVE_LOW);
-  bool hddLedOn = readActive(HDD_LED_PIN, HDD_LED_ACTIVE_LOW);
+void syncPowerStatus() {
+  bool powerOn = readActive(POWER_SENSE_PIN, POWER_SENSE_ACTIVE_LOW);
 
-  if (reported.gpioKnown && chassisLedOn == reported.chassisLedOn && hddLedOn == reported.hddLedOn) {
+  if (reported.powerKnown && powerOn == reported.powerOn) {
     return;
   }
-  reported.gpioKnown = true;
-  reported.chassisLedOn = chassisLedOn;
-  reported.hddLedOn = hddLedOn;
-  sendGpioStatus(chassisLedOn, hddLedOn);
+  reported.powerKnown = true;
+  reported.powerOn = powerOn;
+  sendPowerStatus(powerOn);
 }
 
 // ---------------------------------------------------------------------------
@@ -457,8 +453,7 @@ void setup() {
   pinMode(RELAY_PIN, OUTPUT);
 
   pinMode(BUTTON_PIN, BUTTON_ACTIVE_LOW ? INPUT_PULLUP : INPUT_PULLDOWN);
-  pinMode(CHASSIS_LED_PIN, CHASSIS_LED_ACTIVE_LOW ? INPUT_PULLUP : INPUT_PULLDOWN);
-  pinMode(HDD_LED_PIN, HDD_LED_ACTIVE_LOW ? INPUT_PULLUP : INPUT_PULLDOWN);
+  pinMode(POWER_SENSE_PIN, POWER_SENSE_ACTIVE_LOW ? INPUT_PULLUP : INPUT_PULLDOWN);
   lastButtonPressed = readActive(BUTTON_PIN, BUTTON_ACTIVE_LOW);
 
   statusLed.begin();
@@ -499,7 +494,7 @@ void loop() {
     maintainHeartbeat();
     maintainDeviceInfo();
     syncPcStatus();
-    syncGpioStatus();
+    syncPowerStatus();
   }
 
   statusLed.setMode(!wifiUp     ? StatusLed::Mode::WifiConnecting

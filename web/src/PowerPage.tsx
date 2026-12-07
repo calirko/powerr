@@ -2,9 +2,8 @@ import {
   CaretRightIcon,
   ClockCounterClockwiseIcon,
   CpuIcon,
-  HardDrivesIcon,
   type Icon,
-  LightbulbIcon,
+  LightningIcon,
   PowerIcon,
   PulseIcon,
   WarningIcon,
@@ -20,6 +19,7 @@ import { useDeviceStatus } from "./useDeviceStatus";
 import {
   dangerButtonClass,
   frameClass,
+  iconTileClass,
   pageShellClass,
   panelClass,
   secondaryButtonClass,
@@ -41,14 +41,15 @@ type StatusRowProps = {
   icon: Icon;
   /** Present on rows that open a details dialog; those render as buttons. */
   onClick?: () => void;
+  className?: string;
 };
 
-function StatusRow({ label, state, detail, icon: RowIcon, onClick }: StatusRowProps) {
+function StatusRow({ label, state, detail, icon: RowIcon, onClick, className = "" }: StatusRowProps) {
   const iconColor = state === "on" ? "text-emerald-300" : state === "off" ? "text-rose-300" : "text-indigo-300";
 
   const body = (
     <>
-      <span className="flex size-9 shrink-0 items-center justify-center rounded-xl border border-white/8 bg-white/5">
+      <span className={iconTileClass}>
         <RowIcon className={`state-transition size-5 ${iconColor}`} />
       </span>
       <div className="min-w-0 flex-1 text-left">
@@ -61,7 +62,7 @@ function StatusRow({ label, state, detail, icon: RowIcon, onClick }: StatusRowPr
   );
 
   if (!onClick) {
-    return <div className={`${panelClass} flex items-center gap-3`}>{body}</div>;
+    return <div className={`${panelClass} flex items-center gap-3 ${className}`}>{body}</div>;
   }
 
   return (
@@ -69,7 +70,7 @@ function StatusRow({ label, state, detail, icon: RowIcon, onClick }: StatusRowPr
       type="button"
       onClick={onClick}
       aria-label={`${label} details`}
-      className={`${panelClass} flex items-center gap-3 transition hover:border-white/20 hover:bg-white/10 active:scale-[0.99]`}
+      className={`${panelClass} flex items-center gap-3 transition hover:bg-white/10 active:scale-[0.99] ${className}`}
     >
       {body}
     </button>
@@ -81,7 +82,6 @@ function StatusDot({ state }: { state: DotState }) {
 
   return (
     <span className="relative flex h-2 w-2 items-center justify-center">
-      {state === "on" && <span className="animate-glow absolute h-2 w-2 rounded-xl bg-emerald-400 blur-[3px]" />}
       {state === "unknown" && <span className="absolute h-2 w-2 animate-pulse rounded-xl bg-indigo-400/50" />}
       <span className={`state-transition relative h-2 w-2 rounded-xl ${color}`} />
     </span>
@@ -105,32 +105,18 @@ function PowerActionButton({
 }) {
   const baseClass =
     tone === "danger"
-      ? `${dangerButtonClass} text-center`
-      : "rounded-[2rem] bg-neutral-900 px-4 py-3 font-medium text-neutral-100 shadow-[0_8px_24px_rgba(0,0,0,0.4)] transition enabled:hover:brightness-110 enabled:active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-40";
+      ? dangerButtonClass
+      : "bg-indigo-400/10 text-neutral-100 transition enabled:hover:bg-indigo-400/15 disabled:cursor-not-allowed disabled:bg-white/5";
 
   return (
     <button
       onClick={onClick}
       disabled={disabled}
-      className={`${baseClass} state-transition relative flex h-40 flex-1 flex-col items-center justify-center gap-2 overflow-hidden rounded-[2rem] ${
+      className={`${baseClass} state-transition relative flex h-40 flex-1 flex-col items-center justify-center gap-2 overflow-hidden rounded-[2rem] text-center ${
         disabled ? "" : "active:scale-[0.99]"
       }`}
       type="button"
     >
-      {tone === "primary" && (
-        <span
-          className={`state-transition absolute inset-0 -z-10 rounded-[2rem] blur-2xl ${
-            disabled ? "bg-neutral-700/10" : "bg-indigo-500/30"
-          }`}
-        />
-      )}
-      {tone === "primary" && (
-        <span
-          className={`state-transition absolute inset-0 rounded-[2rem] border bg-gradient-to-b shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_10px_30px_rgba(0,0,0,0.45)] ${
-            disabled ? "border-neutral-800 from-neutral-900 to-neutral-950" : "border-white/10 from-neutral-800 to-neutral-900"
-          }`}
-        />
-      )}
       {pending && <span className="dot-sweep rounded-[2rem]" data-tone={tone} />}
 
       {tone === "primary" ? (
@@ -230,8 +216,7 @@ export default function PowerPage() {
   }
 
   const pcState: DotState = status.pcPoweredOn === null ? "unknown" : status.pcPoweredOn ? "on" : "off";
-  const ledState: DotState = status.ledOn === null ? "unknown" : status.ledOn ? "on" : "off";
-  const hddLedState: DotState = status.hddLedOn === null ? "unknown" : status.hddLedOn ? "on" : "off";
+  const powerState: DotState = status.powerOn === null ? "unknown" : status.powerOn ? "on" : "off";
   const espState: DotState = status.connected ? "on" : "off";
   const isBusy = pendingAction !== null;
   const canTrigger = status.connected && !isBusy;
@@ -260,7 +245,7 @@ export default function PowerPage() {
             <Logo className="size-6" />
             powerr
           </h1>
-          <p className={subtitleClass}>Realtime device, ping, and front-panel indicator status.</p>
+          <p className={subtitleClass}>Realtime device, ping, and power state.</p>
         </div>
 
         <div className="grid gap-3 sm:grid-cols-2">
@@ -279,16 +264,11 @@ export default function PowerPage() {
             onClick={() => setPingOpen(true)}
           />
           <StatusRow
-            label="LED status"
-            state={ledState}
-            detail={status.ledOn === null ? "waiting for first sample" : status.ledOn ? "on" : "off"}
-            icon={LightbulbIcon}
-          />
-          <StatusRow
-            label="HDD LED status"
-            state={hddLedState}
-            detail={status.hddLedOn === null ? "waiting for first sample" : status.hddLedOn ? "on" : "off"}
-            icon={HardDrivesIcon}
+            label="Power state"
+            state={powerState}
+            detail={status.powerOn === null ? "waiting for first sample" : status.powerOn ? "PSU 5V rail up" : "PSU 5V rail down"}
+            icon={LightningIcon}
+            className="sm:col-span-2"
           />
         </div>
 

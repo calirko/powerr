@@ -22,8 +22,7 @@ class DeviceState {
   private statusSubscribers = new Set<ServerWebSocket<unknown>>();
   private lastBroadcastConnected = false;
   private pcPoweredOn: boolean | null = null;
-  private ledOn: boolean | null = null;
-  private hddLedOn: boolean | null = null;
+  private powerOn: boolean | null = null;
   private deviceInfo: DeviceInfo | null = null;
   private ping: PingSummary | null = null;
 
@@ -47,8 +46,7 @@ class DeviceState {
       this.socket = null;
       // No longer trustworthy once the device that was probing it is gone.
       this.pcPoweredOn = null;
-      this.ledOn = null;
-      this.hddLedOn = null;
+      this.powerOn = null;
       this.deviceInfo = null;
       this.ping = null;
       this.logEvent({ source: "device", kind: "disconnected" });
@@ -100,8 +98,7 @@ class DeviceState {
       connected: this.socket !== null && !stale,
       lastSeenAt: this.lastSeen ? new Date(this.lastSeen).toISOString() : null,
       pcPoweredOn: this.pcPoweredOn,
-      ledOn: this.ledOn,
-      hddLedOn: this.hddLedOn,
+      powerOn: this.powerOn,
       device: this.deviceInfo,
       ping: this.ping,
     };
@@ -175,11 +172,8 @@ class DeviceState {
       this.deviceInfo = { ...report, reportedAt: new Date().toISOString() };
     }
 
-    if (msg.type === "gpio_status") {
-      if (msg.ledOn !== this.ledOn || msg.hddLedOn !== this.hddLedOn) {
-        this.ledOn = msg.ledOn;
-        this.hddLedOn = msg.hddLedOn;
-      }
+    if (msg.type === "power_status") {
+      this.powerOn = msg.powerOn;
     }
 
     this.broadcastStatus();

@@ -26,7 +26,7 @@ export default function Toaster(props: ToasterProps) {
         {
           "--normal-bg": "var(--popover)",
           "--normal-text": "var(--popover-foreground)",
-          "--normal-border": "var(--border)",
+          "--normal-border": "transparent",
           "--border-radius": "var(--radius)",
 
           "--error-bg": "color-mix(in oklab, var(--destructive) 20%, var(--popover))",

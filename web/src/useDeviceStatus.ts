@@ -7,10 +7,8 @@ export type DeviceStatus = {
   // Whether the PC itself (probed by the ESP32 over the LAN) is powered on.
   // null until the firmware reports its first reading.
   pcPoweredOn: boolean | null;
-  // Current chassis LED state as sampled by the firmware.
-  ledOn: boolean | null;
-  // Current HDD activity LED state as sampled by the firmware.
-  hddLedOn: boolean | null;
+  // PSU 5V rail (Molex) as sampled by the firmware: the PC's power state.
+  powerOn: boolean | null;
   // Board stats and last ping result; both null until reported and cleared
   // again whenever the device drops.
   device: DeviceInfo | null;
@@ -26,8 +24,7 @@ export function useDeviceStatus(): DeviceStatus {
     connected: false,
     lastSeenAt: null,
     pcPoweredOn: null,
-    ledOn: null,
-    hddLedOn: null,
+    powerOn: null,
     device: null,
     ping: null,
   });
@@ -47,8 +44,7 @@ export function useDeviceStatus(): DeviceStatus {
             connected: msg.connected,
             lastSeenAt: msg.lastSeenAt,
             pcPoweredOn: msg.pcPoweredOn,
-            ledOn: msg.ledOn,
-            hddLedOn: msg.hddLedOn,
+            powerOn: msg.powerOn,
             device: msg.device,
             ping: msg.ping,
           });
