@@ -45,3 +45,20 @@ Copy `server/.env.example` to `server/.env` and `firmware/include/secrets.h.exam
 `firmware/include/secrets.h` and fill in the required values before running.
 
 A `Dockerfile` and `docker-compose.yml` are included for running the server in production.
+
+## Claude (MCP)
+
+The server also exposes a remote MCP endpoint so Claude can check status, read the logs and press
+the power button. It's off unless `MCP_AUTH_TOKEN` is set (at least 32 chars, e.g. `openssl rand -hex 32`).
+
+- **claude.ai** (Settings → Connectors → Add custom connector): `https://<host>/mcp/<MCP_AUTH_TOKEN>`.
+  The token is in the path because custom connectors can't send headers, so treat that URL like a password.
+- **Claude Code:** `claude mcp add --transport http powerr https://<host>/mcp --header "Authorization: Bearer $TOKEN"`.
+
+| Tool | Does |
+| --- | --- |
+| `get_status` | Board link, power state (PSU 5V rail), ping, board and probe details |
+| `get_logs` | Recent events, newest first; optional `days`, `limit`, `source` |
+| `press_power` | `standard` tap or `force` 8s hold; shares the web UI's 5s cooldown |
+
+It has to be reachable over public HTTPS from Anthropic's servers (reverse proxy or a tunnel).

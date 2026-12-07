@@ -69,7 +69,8 @@ Copy `include/secrets.h.example` to `include/secrets.h` (gitignored) and fill in
   power-command acks (keyed by UUID, resolved when the firmware's `ack` message arrives or a timeout fires), and
   the set of frontend WebSocket subscribers for `/ws/status`. All "push an update to the frontend" logic funnels
   through `broadcastStatus()`.
-- `POST /power` has a server-side cooldown (`POWER_COOLDOWN_MS`, module-level `lastPowerTriggerAt` in `index.ts`)
+- `POST /power` and the MCP `press_power` tool both go through `triggerPower` in `power.ts`, which owns the
+  hold limits and a server-side cooldown (`POWER_COOLDOWN_MS`, module-level `lastPowerTriggerAt`)
   that rejects with 429 + `retryAfterMs` regardless of whether the underlying command succeeds; it exists purely
   to stop rapid-fire clicking, not to rate-limit legitimate use.
 - `db.ts` / Prisma: every logged event is a `PowerEvent` row identified by `source` + `kind`: `button`/`press`,
@@ -80,6 +81,9 @@ Copy `include/secrets.h.example` to `include/secrets.h` (gitignored) and fill in
   is not a disconnect). **Important Bun-specific gotcha**: use `@prisma/adapter-libsql`, not `@prisma/adapter-better-sqlite3`;
   the latter's native binding fails to `dlopen` under Bun. Prisma 7 requires an explicit driver adapter; there's no
   bundled default engine anymore.
+- `mcp.ts`: remote MCP (Streamable HTTP, stateless, JSON responses) mounted at `/mcp/<token>` (claude.ai connectors)
+  and `/mcp` (bearer), authed by its own `MCP_AUTH_TOKEN` and disabled when that's unset. Tools: `get_status`,
+  `get_logs`, `press_power`; they reuse `deviceState` and `power.ts` directly rather than calling the HTTP API.
 - `device-config.ts`: runtime device settings read from env (`PC_HOST_IP`, `PC_PING_INTERVAL_MS`, `PC_PING_COUNT`,
   `HEARTBEAT_INTERVAL_MS`, `LONG_HOLD_THRESHOLD_MS`). `DeviceState.connect` sends them as a `config` message on every
   device connect, so changing them needs only a server restart (the device reconnects), not a reflash.

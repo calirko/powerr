@@ -17,8 +17,10 @@
     "typescript": "^5"
   },
   "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
     "@prisma/adapter-libsql": "^7.9.0",
     "@prisma/client": "^7.8.0",
-    "hono": "^4.12.31"
+    "hono": "^4.12.31",
+    "zod": "^4.6.7"
   }
 }

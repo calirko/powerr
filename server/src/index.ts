@@ -4,7 +4,8 @@ import { createBunWebSocket, serveStatic } from "hono/bun";
 import { getSignedCookie, setSignedCookie } from "hono/cookie";
 import type { ServerWebSocket } from "bun";
 import { deviceState } from "./device-state";
-import { prisma } from "./db";
+import { handleMcp, mcpEnabled } from "./mcp";
+import { fetchLogs, triggerPower } from "./power";
 
 const { upgradeWebSocket, websocket } = createBunWebSocket<ServerWebSocket>();
 
@@ -23,13 +24,6 @@ const SESSION_SECRET = TOKEN;
 const SESSION_COOKIE = "powerr_session";
 const SESSION_VALUE = "ok";
 const SESSION_MAX_AGE_SECONDS = 60 * 60 * 24 * 30;
-
-const MIN_HOLD_MS = 50;
-const MAX_HOLD_MS = 10_000;
-const DEFAULT_HOLD_MS = 500;
-const FORCE_HOLD_MS = 8_000;
-const POWER_COOLDOWN_MS = 5_000;
-let lastPowerTriggerAt = 0;
 
 const app = new Hono();
 
@@ -78,28 +72,7 @@ app.post("/login", async (c) => {
 
 app.get("/status", (c) => c.json(deviceState.getStatus()));
 
-app.get("/logs", async (c) => {
-  const since = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000);
-  const rows = await prisma.powerEvent.findMany({
-    where: { createdAt: { gte: since } },
-    orderBy: { createdAt: "desc" },
-    take: 250,
-  });
-
-  return c.json({
-    since: since.toISOString(),
-    items: rows.map((row) => ({
-      id: row.id,
-      source: row.source,
-      kind: row.kind,
-      holdMs: row.holdMs,
-      pressed: row.pressed,
-      ok: row.ok,
-      error: row.error,
-      createdAt: row.createdAt.toISOString(),
-    })),
-  });
-});
+app.get("/logs", async (c) => c.json(await fetchLogs()));
 
 app.post("/power", async (c) => {
   let body: unknown = {};
@@ -109,43 +82,22 @@ app.post("/power", async (c) => {
     // no body / not JSON is fine, use defaults
   }
 
-  const rawHoldMs = (body as Record<string, unknown>)?.holdMs;
-  const rawMode = (body as Record<string, unknown>)?.mode;
-  const mode = rawMode === "force" ? "force" : "standard";
-  let holdMs = mode === "force" ? FORCE_HOLD_MS : DEFAULT_HOLD_MS;
-  if (rawHoldMs !== undefined) {
-    const parsed = Number(rawHoldMs);
-    if (!Number.isFinite(parsed)) {
-      return c.json({ error: "holdMs must be a number" }, 400);
-    }
-    if (parsed < MIN_HOLD_MS || parsed > MAX_HOLD_MS) {
-      return c.json({ error: `holdMs must be between ${MIN_HOLD_MS} and ${MAX_HOLD_MS}` }, 400);
-    }
-    holdMs = parsed;
-  }
-
-  const sinceLastTrigger = Date.now() - lastPowerTriggerAt;
-  if (sinceLastTrigger < POWER_COOLDOWN_MS) {
-    const retryAfterMs = POWER_COOLDOWN_MS - sinceLastTrigger;
-    c.header("Retry-After", String(Math.ceil(retryAfterMs / 1000)));
-    return c.json(
-      { error: `wait ${Math.ceil(retryAfterMs / 1000)}s before triggering power again`, retryAfterMs },
-      429
-    );
-  }
-  lastPowerTriggerAt = Date.now();
-
-  if (!deviceState.isConnected) {
-    return c.json({ error: "device not connected" }, 503);
-  }
-
-  const result = await deviceState.sendPowerCommand(holdMs);
+  const fields = body as Record<string, unknown> | null;
+  const result = await triggerPower(fields?.mode === "force" ? "force" : "standard", fields?.holdMs);
   if (!result.ok) {
-    return c.json({ error: result.error ?? "unknown error" }, 502);
+    if (result.retryAfterMs !== undefined) {
+      c.header("Retry-After", String(Math.ceil(result.retryAfterMs / 1000)));
+      return c.json({ error: result.error, retryAfterMs: result.retryAfterMs }, result.status);
+    }
+    return c.json({ error: result.error }, result.status);
   }
 
-  return c.json({ ok: true, holdMs, mode });
+  return c.json(result);
 });
+
+// Remote MCP for claude.ai (see mcp.ts); disabled unless MCP_AUTH_TOKEN is set.
+app.all("/mcp", handleMcp);
+app.all("/mcp/:token", handleMcp);
 
 app.get(
   "/ws",
@@ -205,7 +157,7 @@ app.use("/*", serveStatic({ root: "./public" }));
 app.get("/*", serveStatic({ path: "./public/index.html" }));
 
 const port = Number(process.env.PORT ?? 3050);
-console.log(`server listening on :${port}`);
+console.log(`server listening on :${port}${mcpEnabled ? " (MCP enabled at /mcp)" : ""}`);
 
 export default {
   port,
